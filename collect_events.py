@@ -55,6 +55,59 @@ def image_of(node, base):
             return u
     return ""
 
+# Participation destinations must come from an official source's actual links.
+# Do not infer URLs or treat the news article itself as the participation page.
+def participation_url(url):
+    try:
+        if not isinstance(url,str) or len(url)>850 or re.search(r"[\s()<>]",url):
+            return False
+        parts=urlsplit(url)
+        host=parts.hostname or ""
+        if parts.scheme!="https" or parts.username or parts.password or parts.port not in (None,443):
+            return False
+        if not any(host==domain or host.endswith("."+domain)
+                   for domain in ("pubg.com","kakaogames.com","krafton.com")):
+            return False
+        path=parts.path.lower().rstrip("/")
+        if re.search(r"/(?:news|notice|gaia|support|help|login|signin|terms|privacy|redeem)(?:/|$)",path):
+            return False
+        return bool(path and path!="/" and (re.search(r"/(?:events?|promotions?|campaigns?|web[-_]?event)(?:/|$)",path)
+                    or host.startswith(("event.","events.","promotion."))))
+    except (ValueError,TypeError):
+        return False
+
+def participation_candidates(node,base):
+    results=[]
+    for a in node.xpath("self::a[@href] | .//a[@href]"):
+        if a.xpath("ancestor::s | ancestor::strike | ancestor::del"):
+            continue
+        label=clean(txt(a)+" "+(a.get("aria-label") or "")+" "+(a.get("title") or ""))
+        if not re.search(r"(?:이벤트\s*(?:페이지|참여|접속|바로\s*가기)|웹\s*이벤트|참여하기|참여\s*바로가기|event\s*(?:page|participation)|join\s*(?:the\s*)?event)",label,re.I):
+            continue
+        if re.search(r"유의\s*사항|규정|당첨자|공지|종료|결과|콘솔\s*전용",label,re.I):
+            continue
+        url=urljoin(base,a.get("href",""))
+        if participation_url(url):
+            results.append((label,url))
+    return results
+
+def choose_participation(candidates,platform,article_url):
+    """Prefer matching platform-specific labels; don't guess between two links."""
+    chosen=[]
+    for label,url in candidates:
+        if url==article_url: continue
+        if platform=="STEAM" and re.search(r"카카오|카배|kakao|콘솔|console",label,re.I) and not re.search(r"공통|스팀|steam|PC",label,re.I):
+            continue
+        if platform=="KAKAO" and re.search(r"스팀|steam|콘솔|console",label,re.I) and not re.search(r"공통|카카오|카배|kakao|PC",label,re.I):
+            continue
+        specific=bool(re.search(r"스팀|steam" if platform=="STEAM" else r"카카오|카배|kakao",label,re.I))
+        chosen.append((specific,url))
+    # Prefer the platform-specific choice when both generic and specific links are present.
+    if any(specific for specific,_ in chosen):
+        chosen=[(specific,url) for specific,url in chosen if specific]
+    urls=list(dict.fromkeys(url for _,url in chosen))
+    return urls[0] if len(urls)==1 else ""
+
 def category(title, body):
     if re.search(r"리딤\s*코드|쿠폰\s*코드|쿠폰\s*등록|redeem code", title+" "+body, re.I):
         return "🎟️ 쿠폰"
@@ -158,7 +211,7 @@ def fields(ls):
         return "\n".join(dict.fromkeys(a[:n]))[:950]
     return {"period":join(periods,1),"reward":join(groups["reward"],10),"how":join(groups["how"],8),"code":join(groups["code"],4)}
 
-def make(platform,title,url,source_id,ls=(),image="",fallback_period="",summary=""):
+def make(platform,title,url,source_id,ls=(),image="",fallback_period="",summary="",candidates=(),direct=""):
     title=title_clean(title)
     if not title or BLOCKED.search(title): return None
     ls=list(ls)
@@ -175,9 +228,15 @@ def make(platform,title,url,source_id,ls=(),image="",fallback_period="",summary=
     # Dates without a complete visible range are not invented.
     if not f["how"] and summary: f["how"]=summary[:450]
     if not f["reward"] and summary and REWARD.search(summary): f["reward"]=summary[:450]
-    return dict(platform=platform,title=title,url=url,id=source_id,category=typ,image=image,**f)
+    event_link=""
+    if typ=="🌐 웹이벤트" or WEB.search(title):
+        if direct and participation_url(direct):
+            event_link=direct
+        else:
+            event_link=choose_participation(candidates,platform,url)
+    return dict(platform=platform,title=title,url=url,id=source_id,category=typ,image=image,event_link=event_link,**f)
 
-def steam_sections(body):
+def steam_sections(body,base=STEAM):
     current=None
     out=[]
     def flush():
@@ -189,10 +248,11 @@ def steam_sections(body):
             # H3 headings can be labels; don't split a mission/reward/period label.
             if h and not re.search(r"^(?:미션|참여 방법|(?:총 )?획득 가능(?:한)? 보상|이벤트 기간|유의 사항)$",h):
                 flush()
-                current=[h,[],image_of(n,STEAM)]
+                current=[h,[],image_of(n,STEAM),participation_candidates(n,base)]
                 continue
         if current:
             current[1].extend(lines(n))
+            current[3].extend(participation_candidates(n,base))
             if not current[2]: current[2]=image_of(n,STEAM)
     flush()
     return out
@@ -229,30 +289,43 @@ def parse_steam(index, fetch):
         inside=detail.xpath("//*["+classpath("content-template__inner")+"]")
         if not inside: raise ValueError("PUBG article content not found: "+id)
         body=inside[0][0] if len(inside[0])==1 and inside[0][0].tag=="div" else inside[0]
-        sections=steam_sections(body)
+        sections=steam_sections(body,url)
         if re.search(r"특별\s*보급|special drops",title,re.I) and sections:
-            for h,ls,img in sections:
+            for h,ls,img,links in sections:
                 if h in ("특별 보급",) or not fields(ls)["period"]: continue
-                e=make("STEAM",h,url,"pubg:"+id+":"+h,ls,img or image_of(card,STEAM))
+                e=make("STEAM",h,url,"pubg:"+id+":"+h,ls,img or image_of(card,STEAM),candidates=links)
                 if e: result.append(e)
         else:
             ls=lines(body)
-            e=make("STEAM",title,url,"pubg:"+id,ls,image_of(card,STEAM),period)
+            e=make("STEAM",title,url,"pubg:"+id,ls,image_of(card,STEAM),period,candidates=participation_candidates(body,url))
             if e: result.append(e)
     return result
 
-def kakao_sections(body):
+def kakao_sections(body,base=KBOARD):
     """Kakao month's bulletin uses ■ headings and ◇ Check-in headings."""
     out=[]; current=None
     def flush():
         if current and current[1]: out.append(current)
     for n in body:
-        for s in lines(n):
+        # Avoid assigning a link to the wrong event if one HTML block contains
+        # several event headings.
+        node_lines=lines(n)
+        headings=0
+        for s in node_lines:
             if s.startswith("■") or re.match(r"^◇\s*.*Check.in\s*\d+", s,re.I):
                 flush()
-                current=[re.sub(r"^[■◇]\s*","",s),[],""]
+                current=[re.sub(r"^[■◇]\s*","",s),[],"",[]]
+                headings+=1
             elif current: current[1].append(s)
         if current and not current[2]: current[2]=image_of(n,KBOARD)
+        if current and headings==0:
+            current[3].extend(participation_candidates(n,base))
+        elif current and headings==1:
+            # Only associate direct links following the section heading in this block.
+            heading_text=current[0]
+            for label,url in participation_candidates(n,base):
+                if heading_text in clean(txt(n)) and clean(txt(n)).find(label.strip("▶ ")) >= clean(txt(n)).find(heading_text):
+                    current[3].append((label,url))
     flush()
     return out
 
@@ -280,7 +353,7 @@ def parse_kakao(index,board,fetch):
         if not (REWARD.search(title+" "+summary) or GAME.search(title)): continue
         ident=parse_qs(urlsplit(url).query).get("articleId",[""])[0]
         key="kakao-board:"+ident if ident else "kakao-list:"+urlsplit(url).path+":"+period
-        event=make("KAKAO",title,url,key,(),image_of(parent.getparent(),KLIST),period,summary)
+        event=make("KAKAO",title,url,key,(),image_of(parent.getparent(),KLIST),period,summary,direct=url)
         if event: found.append(event)
     rows=board.xpath("//tr[.//a["+classpath("link_subject")+"]]")
     if not rows: raise ValueError("Kakao GM board rows not found")
@@ -300,16 +373,16 @@ def parse_kakao(index,board,fetch):
         if not inside: raise ValueError("Kakao board article content not found: "+ident)
         body=inside[0]
         if re.search(r"특별\s*보급",title):
-            sections=kakao_sections(body)
-            for h,ls,img in sections:
+            sections=kakao_sections(body,url)
+            for h,ls,img,links in sections:
                 if not fields(ls)["period"]: continue
-                e=make("KAKAO",h,url,key+":"+h,ls,img)
+                e=make("KAKAO",h,url,key+":"+h,ls,img,candidates=links)
                 if e: found.append(e)
         else:
             ls=lines(body)
             if not (REWARD.search(" ".join(ls)) or WEB.search(title) or GAME.search(title)):
                 continue
-            e=make("KAKAO",title,url,key,ls,image_of(body,KBOARD))
+            e=make("KAKAO",title,url,key,ls,image_of(body,KBOARD),candidates=participation_candidates(body,url))
             # Board documents without a verifiable event period are not posted,
             # except explicitly identified coupon codes. Avoid stale announcements.
             if e and (e["period"] or e["code"]): found.append(e)
@@ -363,7 +436,8 @@ def record_delivery(state,p,url,item,message_id):
         end=period_end(item["period"])
         state["messages"][key]={"platform":p,"destination":destination_key(url),
                                "message_id":message_id,
-                               "expires_at":end.isoformat() if end else None}
+                               "expires_at":end.isoformat() if end else None,
+                               "event_link_hash":link_digest(item)}
     save_state(state)
 
 def cleanup_expired(state,p,urls,items):
@@ -395,13 +469,42 @@ def cleanup_expired(state,p,urls,items):
             print(p+": expiry cleanup failed: "+type(exc).__name__+" "+str(exc))
     return errors
 
+def link_digest(item):
+    url=item.get("event_link","")
+    return hashlib.sha256(url.encode()).hexdigest() if url else ""
+
+def refresh_event_link(state,p,url,item):
+    """Add a verified link to an already-delivered webhook message once."""
+    key=event_key(url,item["id"])
+    record=state["messages"].get(key)
+    link_hash=link_digest(item)
+    if not link_hash or not record or record.get("platform")!=p or record.get("destination")!=destination_key(url):
+        return
+    if record.get("event_link_hash")==link_hash:
+        return
+    if expired(item["period"]):
+        return
+    if edit_event_message(url,record["message_id"],item):
+        record["event_link_hash"]=link_hash
+        print(p+": web event link updated")
+    else:
+        # A manually deleted message is not recreated.
+        del state["messages"][key]
+        print(p+": previous message no longer exists")
+    save_state(state)
+    time.sleep(0.7)
+
 def payload(item):
     p=item["platform"]
     fields_out=[]
     for name,key in [("📅 이벤트 기간","period"),("🎁 보상","reward"),("🎮 참여 방법","how"),("🎟️ 쿠폰 코드","code")]:
         if item[key]:
             fields_out.append({"name":name,"value":item[key][:1000],"inline":False})
-    fields_out.append({"name":"🔗 공식 이벤트","value":"[자세한 내용 확인]("+item["url"]+")","inline":False})
+    event_link=item.get("event_link","")
+    if event_link and participation_url(event_link):
+        fields_out.append({"name":"🌐 웹이벤트 참여","value":"[이벤트 페이지 바로가기]("+event_link+")","inline":False})
+    if not participation_url(event_link) or event_link!=item["url"]:
+        fields_out.append({"name":"🔗 공식 이벤트","value":"[자세한 내용 확인]("+item["url"]+")","inline":False})
     starts=date_values(item["period"])
     upcoming=bool(starts and starts[0][0] > dt.datetime.now(KST))
     status=" · 시작 예정" if upcoming else ""
@@ -439,6 +542,27 @@ def post(u,item):
         raise RuntimeError("Discord HTTP "+str(e.code)) from None
     except URLError:
         raise RuntimeError("Discord connection failed") from None
+
+def edit_event_message(url,message_id,item):
+    if not is_message_id(message_id): raise ValueError("Invalid message ID")
+    generated=payload(item)
+    # Username/avatar belong to POST, not PATCH. Preserve the webhook identity.
+    data={"embeds":generated["embeds"],"allowed_mentions":{"parse":[]}}
+    req=Request(url+"/messages/"+message_id,data=json.dumps(data,ensure_ascii=False).encode("utf-8"),
+                method="PATCH",headers={"Content-Type":"application/json","User-Agent":UA})
+    try:
+        with urlopen(req,timeout=30) as r:
+            if r.status!=200: raise RuntimeError("Unexpected Discord edit status")
+            return True
+    except HTTPError as e:
+        if e.code==404:
+            try:
+                if json.load(e).get("code")==10008: return False
+            except (ValueError,AttributeError):
+                pass
+        raise RuntimeError("Discord PATCH HTTP "+str(e.code)) from None
+    except URLError:
+        raise RuntimeError("Discord edit connection failed") from None
 
 def delete_message(url,message_id):
     if not is_message_id(message_id): raise ValueError("Invalid message ID")
@@ -486,7 +610,13 @@ def main():
                         print(json.dumps(payload(item),ensure_ascii=False)); continue
                     for u in urls:
                         key=event_key(u,item["id"])
-                        if key in state["sent"]: continue
+                        if key in state["sent"]:
+                            try:
+                                refresh_event_link(state,p,u,item)
+                            except Exception as exc:
+                                errors+=1
+                                print(p+": link update failed: "+type(exc).__name__+" "+str(exc))
+                            continue
                         if expired(item["period"]): continue
                         try:
                             mid=post(u,item)
