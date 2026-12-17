@@ -1,0 +1,167 @@
+{
+  "messages": {
+    "011cc2d67308b4460a166698b7c1089d1e8317fca8019d73219d9fec143cd7c9": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-24T11:00:00+09:00",
+      "message_id": "1582941998686404659",
+      "platform": "KAKAO"
+    },
+    "0aa62855723d41f3fccc6547997978ab1165700ce8743c8dc7977cf0133a23b0": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2027-01-06T11:00:00+09:00",
+      "message_id": "1582941956919529595",
+      "platform": "STEAM"
+    },
+    "0e29272cbf6601237f667dabfa760979bac72ee8caf5b8f582176dc8303e0574": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-30T11:00:00+09:00",
+      "message_id": "1582941982920155199",
+      "platform": "KAKAO"
+    },
+    "1401547003c960f3c1e208192b70e9b79ca3ef8ab34e0cb2fca7fab71223a55d": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-23T11:00:00+09:00",
+      "message_id": "1582941925659517029",
+      "platform": "STEAM"
+    },
+    "1cc3194ecc21538d0aea7d46225ddce7b2152b6ddf73fdd09b2bb07325b1f4f3": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-31T11:00:00+09:00",
+      "message_id": "1582941921700089968",
+      "platform": "STEAM"
+    },
+    "260cfd2d4d73a9476dc3832f8b154f474601d9c8d81954fb0fd6a6332b0c7109": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-26T02:00:00+09:00",
+      "message_id": "1582941995058462721",
+      "platform": "KAKAO"
+    },
+    "2a7bdde93f41b68be8870e7612cccb911b4f3c6c5585386cd6c2a407b72d293a": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-24T11:00:00+09:00",
+      "message_id": "1582941944672428236",
+      "platform": "STEAM"
+    },
+    "384c90dd1256fb959d05603248c91c87fa2c8b260ec686fde6749fcb0f7a410a": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2027-01-11T09:00:00+09:00",
+      "message_id": "1582941948388577364",
+      "platform": "STEAM"
+    },
+    "436763fb543cdc36a0116b2636d716dc146bf22d1402f1dc031e2cbc1f96df45": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-23T11:00:00+09:00",
+      "message_id": "1582941932970184745",
+      "platform": "STEAM"
+    },
+    "49185676e40970c9c62d632169ec52448c7eddf98a5b81a93758d2fb687fb19c": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-31T11:00:00+09:00",
+      "message_id": "1582941991128539199",
+      "platform": "KAKAO"
+    },
+    "4931b7d5ca704dedb93da205bf8082f9b4a4a11f0730723c530dd20ccbf41bbd": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-23T11:00:00+09:00",
+      "message_id": "1582941986984566785",
+      "platform": "KAKAO"
+    },
+    "726c7815720e3b3b4c4ab3b2d7331c018493ab2f4b7c041006de52446d07c9cc": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-30T11:00:00+09:00",
+      "message_id": "1582941929056764027",
+      "platform": "STEAM"
+    },
+    "739fec37b4c331cef66aa20151be4a79b62cdddc3493bd4f5e38a169cd6c5d88": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2027-01-14T00:00:00+09:00",
+      "message_id": "1582941961101254721",
+      "platform": "KAKAO"
+    },
+    "7e9bd23fb1df1db6f33de4e7d0c5af351054254973690103b9df53283dfa08fd": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-30T09:00:00+09:00",
+      "message_id": "1582942006324502549",
+      "platform": "KAKAO"
+    },
+    "892f22b5c40bc5c737d7d829251041bbb4bffd50496d56cd248b84754e7cd7f5": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-21T23:59:00+09:00",
+      "message_id": "1582941968764379219",
+      "platform": "KAKAO"
+    },
+    "9f79cd6993a078f970310d00a116988556e0ae1793f40f04888ca3e7d3052b7d": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2027-01-06T11:00:00+09:00",
+      "message_id": "1582942010275274764",
+      "platform": "KAKAO"
+    },
+    "a937ebf2dc761652860139295efb1422ab4142193ed7187d5f0db27d7db9b60f": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2037-01-01T00:00:00+09:00",
+      "message_id": "1582941964712677380",
+      "platform": "KAKAO"
+    },
+    "ad0c0f8ed732ec9b99019a4e597b85b556f36785b204362b36fc0733908ddcc0": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-26T02:00:00+09:00",
+      "message_id": "1582941941132296324",
+      "platform": "STEAM"
+    },
+    "b914099cb93c634846bde38a2d0d8a9339faa276f8765423882c1376492e5c72": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-31T11:00:00+09:00",
+      "message_id": "1582941936661041345",
+      "platform": "STEAM"
+    },
+    "c4bbd35dd0b72f07471dd8119a2051bf6e057d67e4565668d463e9b8465e47df": {
+      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "expires_at": "2026-12-30T09:00:00+09:00",
+      "message_id": "1582941952738070539",
+      "platform": "STEAM"
+    },
+    "ca36a0c510437c39781e7591be4dbcf8d28b9838cf2199e1089298f2807dcb33": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-23T11:00:00+09:00",
+      "message_id": "1582941979266781185",
+      "platform": "KAKAO"
+    },
+    "e782b437718404b92f5bff56f85ab7a04ad995316442564b1bfa6394b896fa5c": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2026-12-31T11:00:00+09:00",
+      "message_id": "1582941973419925700",
+      "platform": "KAKAO"
+    },
+    "fb86e25ae08368293e0b138df2d42cd9e027eb67ddb67fd0e3be8f191d99e2e1": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "expires_at": "2027-01-11T09:00:00+09:00",
+      "message_id": "1582942002411216948",
+      "platform": "KAKAO"
+    }
+  },
+  "sent": [
+    "011cc2d67308b4460a166698b7c1089d1e8317fca8019d73219d9fec143cd7c9",
+    "0aa62855723d41f3fccc6547997978ab1165700ce8743c8dc7977cf0133a23b0",
+    "0e29272cbf6601237f667dabfa760979bac72ee8caf5b8f582176dc8303e0574",
+    "1401547003c960f3c1e208192b70e9b79ca3ef8ab34e0cb2fca7fab71223a55d",
+    "1cc3194ecc21538d0aea7d46225ddce7b2152b6ddf73fdd09b2bb07325b1f4f3",
+    "260cfd2d4d73a9476dc3832f8b154f474601d9c8d81954fb0fd6a6332b0c7109",
+    "2a7bdde93f41b68be8870e7612cccb911b4f3c6c5585386cd6c2a407b72d293a",
+    "384c90dd1256fb959d05603248c91c87fa2c8b260ec686fde6749fcb0f7a410a",
+    "436763fb543cdc36a0116b2636d716dc146bf22d1402f1dc031e2cbc1f96df45",
+    "49185676e40970c9c62d632169ec52448c7eddf98a5b81a93758d2fb687fb19c",
+    "4931b7d5ca704dedb93da205bf8082f9b4a4a11f0730723c530dd20ccbf41bbd",
+    "726c7815720e3b3b4c4ab3b2d7331c018493ab2f4b7c041006de52446d07c9cc",
+    "739fec37b4c331cef66aa20151be4a79b62cdddc3493bd4f5e38a169cd6c5d88",
+    "7e9bd23fb1df1db6f33de4e7d0c5af351054254973690103b9df53283dfa08fd",
+    "892f22b5c40bc5c737d7d829251041bbb4bffd50496d56cd248b84754e7cd7f5",
+    "9f79cd6993a078f970310d00a116988556e0ae1793f40f04888ca3e7d3052b7d",
+    "a937ebf2dc761652860139295efb1422ab4142193ed7187d5f0db27d7db9b60f",
+    "ad0c0f8ed732ec9b99019a4e597b85b556f36785b204362b36fc0733908ddcc0",
+    "b914099cb93c634846bde38a2d0d8a9339faa276f8765423882c1376492e5c72",
+    "c4bbd35dd0b72f07471dd8119a2051bf6e057d67e4565668d463e9b8465e47df",
+    "ca36a0c510437c39781e7591be4dbcf8d28b9838cf2199e1089298f2807dcb33",
+    "e782b437718404b92f5bff56f85ab7a04ad995316442564b1bfa6394b896fa5c",
+    "fb86e25ae08368293e0b138df2d42cd9e027eb67ddb67fd0e3be8f191d99e2e1"
+  ]
+}
