@@ -26,6 +26,7 @@
     },
     "1cc3194ecc21538d0aea7d46225ddce7b2152b6ddf73fdd09b2bb07325b1f4f3": {
       "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
+      "event_link_hash": "eb4e832fa7ff9e3c328b510cd5d758937a351fa500338888bb92cbaa609fc4fd",
       "expires_at": "2026-12-31T11:00:00+09:00",
       "message_id": "1582941921700089968",
       "platform": "STEAM"
@@ -74,6 +75,7 @@
     },
     "739fec37b4c331cef66aa20151be4a79b62cdddc3493bd4f5e38a169cd6c5d88": {
       "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "event_link_hash": "364d07fcb14f03b9c02b7399910718a35cd32962ce348d3f4f641fa2494dc483",
       "expires_at": "2027-01-14T00:00:00+09:00",
       "message_id": "1582941961101254721",
       "platform": "KAKAO"
@@ -128,6 +130,7 @@
     },
     "e782b437718404b92f5bff56f85ab7a04ad995316442564b1bfa6394b896fa5c": {
       "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "event_link_hash": "eb4e832fa7ff9e3c328b510cd5d758937a351fa500338888bb92cbaa609fc4fd",
       "expires_at": "2026-12-31T11:00:00+09:00",
       "message_id": "1582941973419925700",
       "platform": "KAKAO"
