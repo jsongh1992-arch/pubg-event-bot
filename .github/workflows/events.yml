@@ -44,8 +44,13 @@ jobs:
       - name: Collect official PUBG events
         id: collect
         env:
-          STEAM_WEBHOOK_URL: ${{ secrets.STEAM_WEBHOOK_URL }}
-          KAKAO_WEBHOOK_URL: ${{ secrets.KAKAO_WEBHOOK_URL }}
+          STEAM_WEBHOOK_URL: |
+            ${{ secrets.STEAM_WEBHOOK_URL }}
+            ${{ secrets.STEAM_WEBHOOK_URL_2 }}
+          KAKAO_WEBHOOK_URL: |
+            ${{ secrets.KAKAO_WEBHOOK_URL }}
+            ${{ secrets.KAKAO_WEBHOOK_URL_2 }}
+            ${{ secrets.KAKAO_WEBHOOK_URL_3 }}
           MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
         run: python -u collect_events.py --mode "$MODE"
 
