@@ -1,0 +1,58 @@
+name: PUBG Webhook Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Discord webhook test
+        env:
+          STEAM_WEBHOOK_URL: ${{ secrets.STEAM_WEBHOOK_URL }}
+          KAKAO_WEBHOOK_URL: ${{ secrets.KAKAO_WEBHOOK_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          platforms = [
+              ("STEAM", "STEAM_WEBHOOK_URL", 0x66C0F4),
+              ("KAKAO", "KAKAO_WEBHOOK_URL", 0xFEE500)
+          ]
+
+          for platform, secret, color in platforms:
+              payload = {
+                  "username": f"{platform} EVENT",
+                  "embeds": [{
+                      "title": "🎁 이벤트 알림 연결 테스트",
+                      "description": "웹훅 연결이 정상적으로 완료되었습니다.",
+                      "color": color,
+                      "fields": [
+                          {"name": "🎮 플랫폼", "value": platform, "inline": True},
+                          {"name": "📡 연결 상태", "value": "정상", "inline": True},
+                          {"name": "⏰ 예정 수집 주기", "value": "60분마다"}
+                      ],
+                      "footer": {
+                          "text": f"PUBG EVENT | {platform}"
+                      }
+                  }],
+                  "allowed_mentions": {"parse": []}
+              }
+              request = urllib.request.Request(
+                  os.environ[secret],
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Content-Type": "application/json",
+                      "User-Agent": "PUBG-Event-Notifier/1.0"
+                  },
+                  method="POST"
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print(f"{platform}: {response.status}")
+          PY
