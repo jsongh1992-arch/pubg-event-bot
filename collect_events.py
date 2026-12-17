@@ -104,15 +104,25 @@ def date_values(s):
             pass
     return vals
 
-def expired(period):
-    # Use the explicitly displayed end date only when a complete range is found.
+def period_end(period):
+    """Only a single, complete, unambiguous date range may trigger deletion."""
+    if not period or re.search(r"별도 안내|추후 안내|미정|무기한|상시|변경 가능", period):
+        return None
     vals=date_values(period)
-    if len(vals)<2 or not re.search(r"~| - |–|부터",period):
-        return False
-    end, timed=vals[-1]
+    if len(vals)!=2 or not re.search(r"~| - |–|부터",period):
+        return None
+    if "UTC" in period.upper() and "KST" in period.upper():
+        return None
+    start=vals[0][0]
+    end,timed=vals[1]
     if not timed: end+=dt.timedelta(days=1)
-    if "UTC" in period and "KST" not in period: end+=dt.timedelta(hours=9)
-    return end <= dt.datetime.now(KST)
+    if end<=start: return None
+    if "UTC" in period.upper(): end+=dt.timedelta(hours=9)
+    return end
+
+def expired(period):
+    end=period_end(period)
+    return end is not None and end <= dt.datetime.now(KST)
 
 def fields(ls):
     """Extract labeled sections; prefer PC dates over console dates."""
@@ -305,17 +315,85 @@ def parse_kakao(index,board,fetch):
             if e and (e["period"] or e["code"]): found.append(e)
     return found
 
+def event_key(url, event_id):
+    return hashlib.sha256((url+"\0"+event_id).encode()).hexdigest()
+
+def destination_key(url):
+    return hashlib.sha256(url.encode()).hexdigest()
+
+def is_digest(value):
+    return isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value) is not None
+
+def is_message_id(value):
+    return isinstance(value,str) and re.fullmatch(r"[0-9]{15,22}",value) is not None
+
 def load_state():
-    if not STATE.exists(): return set()
+    if not STATE.exists(): return {"sent":set(),"messages":{}}
     data=json.loads(STATE.read_text("utf-8"))
-    if not isinstance(data,list) or not all(isinstance(x,str) for x in data):
+    # Preserve every previously sent hash; old records lack message IDs.
+    if isinstance(data,list):
+        data={"sent":data,"messages":{}}
+    if not isinstance(data,dict):
         raise ValueError("Invalid sent-events.json; not overwriting")
-    return set(data)
+    sent,messages=data.get("sent"),data.get("messages")
+    if not isinstance(sent,list) or not all(is_digest(x) for x in sent) or not isinstance(messages,dict):
+        raise ValueError("Invalid sent-events.json; not overwriting")
+    for key,record in messages.items():
+        if (key not in sent or not isinstance(record,dict)
+            or record.get("platform") not in COLORS
+            or not is_digest(record.get("destination"))
+            or not is_message_id(record.get("message_id"))):
+            raise ValueError("Invalid message record; not overwriting")
+        exp=record.get("expires_at")
+        if exp is not None:
+            if not isinstance(exp,str) or dt.datetime.fromisoformat(exp).tzinfo is None:
+                raise ValueError("Invalid expiry record; not overwriting")
+    return {"sent":set(sent),"messages":messages}
 
 def save_state(state):
     temp=STATE.with_suffix(".tmp")
-    temp.write_text(json.dumps(sorted(state),indent=2)+"\n",encoding="utf-8")
+    data={"sent":sorted(state["sent"]),"messages":state["messages"]}
+    temp.write_text(json.dumps(data,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     temp.replace(STATE)
+
+def record_delivery(state,p,url,item,message_id):
+    key=event_key(url,item["id"])
+    state["sent"].add(key)
+    if is_message_id(message_id):
+        end=period_end(item["period"])
+        state["messages"][key]={"platform":p,"destination":destination_key(url),
+                               "message_id":message_id,
+                               "expires_at":end.isoformat() if end else None}
+    save_state(state)
+
+def cleanup_expired(state,p,urls,items):
+    """Refresh recorded dates before deleting; keep sent history forever."""
+    destinations={destination_key(u):u for u in urls}
+    current={event_key(u,item["id"]):item for u in urls for item in items}
+    errors=0
+    for key,record in list(state["messages"].items()):
+        if record["platform"]!=p or record["destination"] not in destinations:
+            continue
+        if key in current:
+            # A new date on the official source overrides an old one.
+            end=period_end(current[key]["period"])
+            new=end.isoformat() if end else None
+            if record["expires_at"]!=new:
+                record["expires_at"]=new
+                save_state(state)
+        exp=record["expires_at"]
+        if not exp or dt.datetime.fromisoformat(exp)>dt.datetime.now(KST):
+            continue
+        try:
+            delete_message(destinations[record["destination"]],record["message_id"])
+            del state["messages"][key]
+            save_state(state)
+            print(p+": expired message removed")
+            time.sleep(0.7)
+        except Exception as exc:
+            errors+=1
+            print(p+": expiry cleanup failed: "+type(exc).__name__+" "+str(exc))
+    return errors
 
 def payload(item):
     p=item["platform"]
@@ -347,10 +425,37 @@ def post(u,item):
     try:
         with urlopen(req,timeout=30) as r:
             if r.status not in (200,204): raise RuntimeError("Unexpected Discord status")
+            # wait=true returns the posted message. Still preserve duplicate
+            # protection if a successful response lacks an ID.
+            try:
+                mid=json.load(r).get("id") if r.status==200 else None
+            except (ValueError,AttributeError):
+                mid=None
+            if not is_message_id(mid):
+                print(item["platform"]+": sent, but no message ID returned; auto-delete unavailable")
+                return None
+            return mid
     except HTTPError as e:
         raise RuntimeError("Discord HTTP "+str(e.code)) from None
     except URLError:
         raise RuntimeError("Discord connection failed") from None
+
+def delete_message(url,message_id):
+    if not is_message_id(message_id): raise ValueError("Invalid message ID")
+    req=Request(url+"/messages/"+message_id,method="DELETE",headers={"User-Agent":UA})
+    try:
+        with urlopen(req,timeout=30) as r:
+            if r.status!=204: raise RuntimeError("Unexpected Discord deletion status")
+    except HTTPError as e:
+        if e.code==404:
+            # Unknown Message = already gone; do not treat Unknown Webhook as success.
+            try:
+                if json.load(e).get("code")==10008: return
+            except (ValueError,AttributeError):
+                pass
+        raise RuntimeError("Discord DELETE HTTP "+str(e.code)) from None
+    except URLError:
+        raise RuntimeError("Discord deletion connection failed") from None
 
 def collect(p):
     if p=="STEAM": return parse_steam(get(STEAM),get)
@@ -372,16 +477,20 @@ def main():
                 urls=webhook_urls(p) if arg.mode=="send" else []
                 if arg.mode=="send" and not urls:
                     print(p+": no webhook configured (skipped)")
+                if arg.mode=="send":
+                    # Never delete when this platform failed to collect its official pages.
+                    errors+=cleanup_expired(state,p,urls,items)
                 for item in items:
                     print(p+": "+item["title"]+" | "+(item["period"] or "공식 링크 확인"))
                     if arg.mode=="preview":
                         print(json.dumps(payload(item),ensure_ascii=False)); continue
                     for u in urls:
-                        key=hashlib.sha256((u+"\0"+item["id"]).encode()).hexdigest()
-                        if key in state: continue
+                        key=event_key(u,item["id"])
+                        if key in state["sent"]: continue
+                        if expired(item["period"]): continue
                         try:
-                            post(u,item)
-                            state.add(key); save_state(state)
+                            mid=post(u,item)
+                            record_delivery(state,p,u,item,mid)
                             time.sleep(0.7)
                             print(p+": sent")
                         except Exception as exc:
