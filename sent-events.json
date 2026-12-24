@@ -52,6 +52,13 @@
       "message_id": "1582941948388577364",
       "platform": "STEAM"
     },
+    "3cb0f761b9194798e8caf8b5e13b7a8f6c96289076eb5cfcc1d770d990273461": {
+      "destination": "ef5797a729621c9ecbb38061f0e5ecab2e8bda234c2d7e0004cfcf3cda6a5b96",
+      "event_link_hash": "",
+      "expires_at": "2026-12-31T23:59:00+09:00",
+      "message_id": "1585507793048436841",
+      "platform": "KAKAO"
+    },
     "414bdab2088b0a36858514dbae773c0f7168c17171f8b312be1c68f6da6f9d09": {
       "destination": "ef5797a729621c9ecbb38061f0e5ecab2e8bda234c2d7e0004cfcf3cda6a5b96",
       "event_link_hash": "364d07fcb14f03b9c02b7399910718a35cd32962ce348d3f4f641fa2494dc483",
@@ -84,6 +91,13 @@
       "event_link_hash": "",
       "expires_at": "2037-01-01T00:00:00+09:00",
       "message_id": "1583103694071660671",
+      "platform": "KAKAO"
+    },
+    "5cd42a10fe2b8bc5e4d937c0b2d896f7c4fddad9b4c9481859fb70496e086738": {
+      "destination": "6e050515a2a0d65680c2416f04f9ee1eac1d855ce4912cbf649921e3e7eacf5f",
+      "event_link_hash": "",
+      "expires_at": "2026-12-31T23:59:00+09:00",
+      "message_id": "1585507806361026611",
       "platform": "KAKAO"
     },
     "726c7815720e3b3b4c4ab3b2d7331c018493ab2f4b7c041006de52446d07c9cc": {
@@ -212,6 +226,13 @@
       "message_id": "1582941952738070539",
       "platform": "STEAM"
     },
+    "ca5bbb0cf8fa57a97567b9cd1078ebffdef5706d38643e535417428d6a85d63a": {
+      "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
+      "event_link_hash": "",
+      "expires_at": "2026-12-31T23:59:00+09:00",
+      "message_id": "1585507781463777323",
+      "platform": "KAKAO"
+    },
     "ceb87c0670b92b59dc6c6740ede7374a1f0c389854f906d9937cca04b672bc3f": {
       "destination": "6e050515a2a0d65680c2416f04f9ee1eac1d855ce4912cbf649921e3e7eacf5f",
       "event_link_hash": "",
@@ -329,6 +350,7 @@
     "274bcc816bcccea8f4786467993d4d100ea0e976b43463b11f32b16bab9774e5",
     "2a7bdde93f41b68be8870e7612cccb911b4f3c6c5585386cd6c2a407b72d293a",
     "384c90dd1256fb959d05603248c91c87fa2c8b260ec686fde6749fcb0f7a410a",
+    "3cb0f761b9194798e8caf8b5e13b7a8f6c96289076eb5cfcc1d770d990273461",
     "414bdab2088b0a36858514dbae773c0f7168c17171f8b312be1c68f6da6f9d09",
     "42446a9c30b1958d3a705f0489503e3fe8e4c39dd68a9b5b1aaaf5af58c125b1",
     "436763fb543cdc36a0116b2636d716dc146bf22d1402f1dc031e2cbc1f96df45",
@@ -337,6 +359,7 @@
     "4931b7d5ca704dedb93da205bf8082f9b4a4a11f0730723c530dd20ccbf41bbd",
     "584d977be4852127c36fadced52885c8c086a6dea1702067365aa0ebad55a398",
     "5960d40c972f21dc7ab4acf03885e637add2e66a24edfbd861de4383ed16219c",
+    "5cd42a10fe2b8bc5e4d937c0b2d896f7c4fddad9b4c9481859fb70496e086738",
     "6c7c4ce2fc4a859aa2f0d740a07cb4f8d877dc27fe42365910cc72339df0825f",
     "726c7815720e3b3b4c4ab3b2d7331c018493ab2f4b7c041006de52446d07c9cc",
     "730975d4d6f7681da656e22f997371f43132501281c672fd80db72a13e4ee6fa",
@@ -365,6 +388,7 @@
     "c62c5ec68b01819d873333aa3ef9040d2a4e2fb9ff97a285e3e3e65d574dea4b",
     "c9379e23fb5cdc96f4cd01b0c9a353a0341e08dce92d16f92c42bef4b1841ba9",
     "ca36a0c510437c39781e7591be4dbcf8d28b9838cf2199e1089298f2807dcb33",
+    "ca5bbb0cf8fa57a97567b9cd1078ebffdef5706d38643e535417428d6a85d63a",
     "ceb87c0670b92b59dc6c6740ede7374a1f0c389854f906d9937cca04b672bc3f",
     "cf746d6829cc6730e42a8c52af1d773d86bf89552e0ae78ed77157529c2b7d43",
     "d1fa55c011ece858d6f732335bfea4a408dac00dab6131b0a9effca3b4f76857",
