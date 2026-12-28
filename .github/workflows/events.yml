@@ -51,6 +51,7 @@ jobs:
             ${{ secrets.KAKAO_WEBHOOK_URL }}
             ${{ secrets.KAKAO_WEBHOOK_URL_2 }}
             ${{ secrets.KAKAO_WEBHOOK_URL_3 }}
+            ${{ secrets.KAKAO_WEBHOOK_URL_4 }}
           MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
         run: python -u collect_events.py --mode "$MODE"
 
