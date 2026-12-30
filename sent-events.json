@@ -150,12 +150,6 @@
       "message_id": "1586943746141061162",
       "platform": "KAKAO"
     },
-    "726c7815720e3b3b4c4ab3b2d7331c018493ab2f4b7c041006de52446d07c9cc": {
-      "destination": "9b9e8a2d8f831665fd480c091d33beaf241444ed7fc5f23194bfe910355f2120",
-      "expires_at": "2026-12-30T11:00:00+09:00",
-      "message_id": "1582941929056764027",
-      "platform": "STEAM"
-    },
     "730975d4d6f7681da656e22f997371f43132501281c672fd80db72a13e4ee6fa": {
       "destination": "ef5797a729621c9ecbb38061f0e5ecab2e8bda234c2d7e0004cfcf3cda6a5b96",
       "event_link_hash": "",
@@ -231,13 +225,6 @@
       "expires_at": "2027-01-01T00:00:00+09:00",
       "message_id": "1587012885547065416",
       "platform": "KAKAO"
-    },
-    "a3790d163d601d9cf87cb87db18684536f3ff88bce132aeb55d897b354d899e2": {
-      "destination": "c1906a1551423e1f31e95a89af708f198e3bbd858f02ecfebc551647e3a48ced",
-      "event_link_hash": "",
-      "expires_at": "2026-12-30T11:00:00+09:00",
-      "message_id": "1583103644692254761",
-      "platform": "STEAM"
     },
     "a937ebf2dc761652860139295efb1422ab4142193ed7187d5f0db27d7db9b60f": {
       "destination": "481e027348c4152180c9cae8e2b00bb3f4508ad9c874b8ae8969d98154520ba7",
